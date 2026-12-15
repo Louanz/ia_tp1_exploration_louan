@@ -1,0 +1,6 @@
+jupytext>=1.19.1,<2
+scikit-learn>=1.8.0,<2
+skrub>=0.7.2,<0.8
+ipykernel>=7.2.0,<8
+skore>=0.13.0,<0.14
+midwest-survey-models @ git+https://github.com/MarieSacksick/ia_tp2_partage_modeles
