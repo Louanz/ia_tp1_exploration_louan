@@ -63,7 +63,7 @@ X.head()
 # La variable cible `y` indique la région de recensement de chaque répondant
 # et on va Examiner combien de répondants appartiennent à chaque région
 
-# IL faut Compter le nombre de répondants par région 
+# IL faut compter le nombre de répondants par région 
 y.value_counts()
 
 # Visualiser la répartition de la variable cible à l'aide d'un graphique en barres
