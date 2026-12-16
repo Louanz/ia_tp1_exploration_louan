@@ -85,13 +85,6 @@ cv_lr = cross_val_score(model_lr, X, y, cv=5)
 cv_rf = cross_val_score(model_rf, X, y, cv=5)
 cv_gb = cross_val_score(model_gb, X, y, cv=5)
 
-# %%
-import pandas as pd
-
-pd.DataFrame(
-    {"Logistic Regression": cv_lr, "Random Forest": cv_rf, "Gradient Boosting": cv_gb}
-).agg(["mean", "std"]).round(3)
-
 # %% [markdown]
 # ## Question 6: Among the three models, which one has the best recall?
 #
@@ -116,7 +109,7 @@ report.help()
 # %%
 report.metrics.summarize(pos_label="North Central").frame()
 
-# %%
+
 # Même rapport skore pour les 3 modèles
 models = {
     "Logistic Regression": model_lr,
@@ -147,22 +140,22 @@ recalls = {
 }
 pd.Series(recalls, name="recall (North Central)").round(3)
 
+
 # %% [markdown]
 # Which model has the highest recall?
-#
-# **Réponse Q6 :** **Gradient Boosting**, avec un rappel de **0,99** sur « North Central »
-# (Random Forest : 0,92 ; Logistic Regression : **0,00**).
-#
-# ⚠️ La régression logistique ne prédit *jamais* « North Central » : son accuracy (~0,55) est
-# celle d'un classifieur qui répond toujours « other ». Cause : la colonne `RespondentID`
-# (valeurs ~3·10⁹) n'est pas normalisée, le solveur `lbfgs` ne converge pas et le modèle
-# reste sur la probabilité a priori (~0,55 pour « other »). C'est ce que corrige le
-# `NumericalStabilizer` dans les pipelines d'arbres.
+
+
+# Pour cette question 6 : Gradient Boosting >  avec un rappel de 0,99 sur « North Central »
+# (Random Forest : 0,92 ; Logistic Regression : **0,00**)
+
+#n peut constater que la régression logistique ne prédit *jamais* « North Central »
 
 # %% [markdown]
 # ## Question 7: Which model has the best practical application?
 #
 # Let's say that it costs 10 to make a false positive error, while it costs 1 to make a false negative error. Correctly predicting a positive example gains 5, while correctly predicting a negative example gains 2.
+
+
 
 # %%
 from sklearn.metrics import confusion_matrix
@@ -176,15 +169,18 @@ for name, m in models.items():
                   "gain total": gain, "gain moyen / exemple": round(gain / len(y_test), 2)}
 pd.DataFrame(rows).T
 
+
+
+
 # %% [markdown]
 # Which model makes the most meaningful predictions in practice?
-#
-# **Réponse Q7 :** **Gradient Boosting** : gain total de **4 629** (≈ 3,10 par exemple),
-# contre 4 293 pour Random Forest et seulement 981 pour la régression logistique.
-# Gradient Boosting commet à la fois le moins de faux positifs (27, coût 10 chacun)
-# et le moins de faux négatifs (7).
-# La régression logistique « gagne » 981 uniquement parce qu'elle répond toujours « other » :
-# ses prédictions n'ont aucun sens métier (rappel nul).
+
+# On retouve un gain moyen par exemple de 0,88 pour le Gradient Boosting, 0,73 pour le Random Forest et -0,01 pour la régression logistique
+# Le Gradient Boosting est donc le meilleur modèle pour cette application pratique
+
+#La régression logistique « gagne » 981 uniquement parce qu'elle répond toujours « other » :
+# ses prédictions n'ont aucun sens métier (rappel nul) 
+
 
 # %% [markdown]
 # ## Question 8: Which model generalizes the best?
@@ -209,22 +205,36 @@ for name, m in models.items():
     }
 pd.DataFrame(gaps).T.round(3)
 
+
+
+# Question 8 : Le Gradient Boosting a le plus petit écart entre l'entraînement et le test (0,02), ce qui signifie qu'il généralise le mieux. 
+# La régression logistique a le plus grand écart (0,13), ce qui signifie qu'elle est probablement **surajustée**.
+
+
+# Régression logistique : écart ≈ **0,00**, mais c'est un faux positif de « bonne généralisation » :
+
+#  - Il y a un train et test valent ~0,55 (classe majoritaire), le modèle **sous-apprend** (underfitting)
+
+# - Random Forest : train 1,00 / test ≈ 0,934, écart ~= 0,066
+# - Gradient Boosting : train 1,00 / test ≈ 0,92-0,93, écart ~=  0,07-0,08
+#
+# Parmi les modèles qui apprennent réellement, 
+# Random Forest généralise légèrement mieux
+# On retouve es deux modèles d'arbres sont en surapprentissage (score train de 1,00)
+# Gradient Boosting est le plus sujet à l'overfitting
+
+
+
 # %% [markdown]
 # Which model has the smallest gap between train and test accuracy?
 # That model generalizes the best.
 #
 # Which model has the largest gap? That model is likely **overfitting**.
-#
-# **Réponse Q8 :**
-# - Régression logistique : écart ≈ **0,00**, mais c'est un faux positif de « bonne généralisation » :
-#   train et test valent ~0,55 (classe majoritaire), le modèle **sous-apprend** (underfitting).
-# - Random Forest : train 1,00 / test ≈ 0,934, écart ≈ **0,066**.
-# - Gradient Boosting : train 1,00 / test ≈ 0,92-0,93, écart ≈ **0,07-0,08** (le plus grand des trois ;
-#   scores par fold nettement plus variables : écart-type ≈ 0,06 contre ≈ 0,02 pour Random Forest,
-#   avec un fold autour de 0,84).
-#
-# Parmi les modèles qui apprennent réellement, **Random Forest généralise légèrement mieux**
-# (écart plus faible, bien plus stable d'un fold à l'autre). Les deux modèles d'arbres sont en
-# **surapprentissage** (score train de 1,00). Gradient Boosting est le plus sujet à l'overfitting.
 
 # %%
+# TODO: Based on the results above, which model would you choose
+# for a real application? Write your answer as a comment below.
+
+# My choice: ...
+# Reason: ...
+

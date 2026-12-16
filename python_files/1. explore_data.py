@@ -173,7 +173,7 @@ X["Education"].unique()
 #
 #
 # ** la réponse la plus fréquente est "Not at all" (965 répondants, ~39 %),
-# devant "A lot" (697), « Some » (528) et "Not much" (304).
+# devant "A lot" (697), « Some » (528) et "Not much" (304)
 #
 # Let's explore this important feature.
 
