@@ -109,18 +109,78 @@ report.help()
 # %%
 report.metrics.summarize(pos_label="North Central").frame()
 
+
+# Même rapport skore pour les 3 modèles
+models = {
+    "Logistic Regression": model_lr,
+    "Random Forest": model_rf,
+    "Gradient Boosting": model_gb,
+}
+reports = {
+    name: EstimatorReport(estimator=m, X_test=X_test, y_test=y_test)
+    for name, m in models.items()
+}
+pd.concat(
+    {name: r.metrics.summarize(pos_label="North Central").frame() for name, r in reports.items()},
+    axis=1,
+)
+
+# %%
+# Vérification avec scikit-learn : classification report pour chaque modèle
+from sklearn.metrics import classification_report, recall_score
+
+for name, m in models.items():
+    print("=" * 60)
+    print(name)
+    print(classification_report(y_test, m.predict(X_test), zero_division=0))
+
+recalls = {
+    name: recall_score(y_test, m.predict(X_test), pos_label="North Central")
+    for name, m in models.items()
+}
+pd.Series(recalls, name="recall (North Central)").round(3)
+
+
 # %% [markdown]
 # Which model has the highest recall?
+
+
+# Pour cette question 6 : Gradient Boosting >  avec un rappel de 0,99 sur « North Central »
+# (Random Forest : 0,92 ; Logistic Regression : **0,00**)
+
+#n peut constater que la régression logistique ne prédit *jamais* « North Central »
 
 # %% [markdown]
 # ## Question 7: Which model has the best practical application?
 #
 # Let's say that it costs 10 to make a false positive error, while it costs 1 to make a false negative error. Correctly predicting a positive example gains 5, while correctly predicting a negative example gains 2.
 
+
+
 # %%
+from sklearn.metrics import confusion_matrix
+
+POS = "North Central"
+rows = {}
+for name, m in models.items():
+    tn, fp, fn, tp = confusion_matrix(y_test, m.predict(X_test), labels=["other", POS]).ravel()
+    gain = 5 * tp + 2 * tn - 10 * fp - 1 * fn
+    rows[name] = {"TP": tp, "TN": tn, "FP": fp, "FN": fn,
+                  "gain total": gain, "gain moyen / exemple": round(gain / len(y_test), 2)}
+pd.DataFrame(rows).T
+
+
+
 
 # %% [markdown]
 # Which model makes the most meaningful predictions in practice?
+
+# On retouve un gain moyen par exemple de 0,88 pour le Gradient Boosting, 0,73 pour le Random Forest et -0,01 pour la régression logistique
+# Le Gradient Boosting est donc le meilleur modèle pour cette application pratique
+
+#La régression logistique « gagne » 981 uniquement parce qu'elle répond toujours « other » :
+# ses prédictions n'ont aucun sens métier (rappel nul) 
+
 
 # %% [markdown]
 # ## Question 8: Which model generalizes the best?
@@ -132,6 +192,38 @@ report.metrics.summarize(pos_label="North Central").frame()
 # We don't want to do this only once, but several times. Use cross-validation for that. You can either use cross-validation from scikit-learn, or the CrossValidationReport from skore.
 
 # %%
+from sklearn.model_selection import cross_validate
+
+gaps = {}
+for name, m in models.items():
+    res = cross_validate(m, X, y, cv=5, return_train_score=True)
+    gaps[name] = {
+        "train (moyenne)": res["train_score"].mean(),
+        "test (moyenne)": res["test_score"].mean(),
+        "écart train - test": res["train_score"].mean() - res["test_score"].mean(),
+        "écart-type test": res["test_score"].std(),
+    }
+pd.DataFrame(gaps).T.round(3)
+
+
+
+# Question 8 : Le Gradient Boosting a le plus petit écart entre l'entraînement et le test (0,02), ce qui signifie qu'il généralise le mieux. 
+# La régression logistique a le plus grand écart (0,13), ce qui signifie qu'elle est probablement **surajustée**.
+
+
+# Régression logistique : écart ≈ **0,00**, mais c'est un faux positif de « bonne généralisation » :
+
+#  - Il y a un train et test valent ~0,55 (classe majoritaire), le modèle **sous-apprend** (underfitting)
+
+# - Random Forest : train 1,00 / test ≈ 0,934, écart ~= 0,066
+# - Gradient Boosting : train 1,00 / test ≈ 0,92-0,93, écart ~=  0,07-0,08
+#
+# Parmi les modèles qui apprennent réellement, 
+# Random Forest généralise légèrement mieux
+# On retouve es deux modèles d'arbres sont en surapprentissage (score train de 1,00)
+# Gradient Boosting est le plus sujet à l'overfitting
+
+
 
 # %% [markdown]
 # Which model has the smallest gap between train and test accuracy?
