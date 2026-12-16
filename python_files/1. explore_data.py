@@ -1,3 +1,4 @@
+# %%
 
 
 # ---
@@ -40,14 +41,14 @@ y = dataset.y
 
 # %% [markdown]
 # ## Question 1: How many examples are there in the dataset?
-#Question 1 : Le jeu de données contients 2 494 exemples / répondants 
-#et 28 colonnes de features 
+# Question 1 : Le jeu de données contients 2 494 exemples / répondants 
+# et 28 colonnes de features 
 # Donc comme dis si dessous pour ça on va Utilisez l'attribut `.shape` pour connaître le nombre de lignes et de colonnes.
-#' print(X.shape)
-#print(f"{X.shape[0]} exemples (lignes) et {X.shape[1]} colonnes") '
-
-
-
+# ' print(X.shape)
+# print(f"{X.shape[0]} exemples (lignes) et {X.shape[1]} colonnes") '
+#
+#
+#
 # Use the `.shape` attribute to find out the number of rows and columns.
 
 # %%
@@ -62,13 +63,13 @@ X.head()
 # ## Question 2: What is the distribution of the target?
 # La variable cible `y` indique la région de recensement de chaque répondant
 # et on va Examiner combien de répondants appartiennent à chaque région
-
-# IL faut compter le nombre de répondants par région 
-y.value_counts()
-
+#
+# IL faut Compter le nombre de répondants par région 
+# y.value_counts()
+#
 # Visualiser la répartition de la variable cible à l'aide d'un graphique en barres
 # indice : utiliser barh
-y.value_counts().sort_values().plot.barh(title="Répartition de la Census Region")
+# y.value_counts().sort_values().plot.barh(title="Répartition de la Census Region")
 
 # %%
 # Proportions (en %)
@@ -170,10 +171,10 @@ X["Education"].unique()
 # %% [markdown]
 # ## Question 5: What is the most common answer to "How much do you personally identify as a Midwesterner"?
 #
-
+#
 # ** la réponse la plus fréquente est "Not at all" (965 répondants, ~39 %),
 # devant "A lot" (697), « Some » (528) et "Not much" (304).
-
+#
 # Let's explore this important feature.
 
 # %%
@@ -187,8 +188,8 @@ X["Education"].unique()
 
 # %% [markdown]
 # ## Bonus: Explore another feature
-X["Age"].value_counts().plot.barh(title="Répartition par tranche d'âge")
-
+# X["Age"].value_counts().plot.barh(title="Répartition par tranche d'âge")
+#
 #
 # Pick another column and explore its distribution.
 # For example: `Gender`, `Age`, or one of the
