@@ -10,10 +10,10 @@ Learn how to explore a dataset and machine learning models
 - Run `pixi install` to create a clean virtual environment.
 - Run `pixi run convert-to-notebooks` if you prefer to work with notebooks rather than python files. 
 - If you have too much trouble with pixi, you can use your usual virtual env system, and use the requirements.txt.
-- Complete the code.
+- Complete the code in the python fles or in the notebooks (cf each folder).
 - Answer the questions below based on your exploration.
 - Run `pixi run convert-to-python-files` if you worked in notebooks.
-- Push your code and your answers to your private repository.
+- Push your code and your answers to your own repository.
 
 # Steps of the tutorial
 
